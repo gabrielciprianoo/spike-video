@@ -2,6 +2,6 @@
 
 export default function App() {
   return (
-    <div>Hola Andrea </div>
+    <div>App</div>
   )
 }
