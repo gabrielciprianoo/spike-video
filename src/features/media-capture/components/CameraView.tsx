@@ -4,6 +4,7 @@ import { useVideoRecorder } from "../hooks/useVideoRecorder";
 import { capturePhoto } from "../lib/capturePhoto";
 import type { CaptureMode, CapturedMedia } from "../types";
 import { PermissionError } from "./PermissionError";
+import { RecordingTimer } from "./RecordingTimer";
 import styles from "./CameraView.module.css";
 
 interface CameraViewProps {
@@ -14,7 +15,10 @@ interface CameraViewProps {
 export function CameraView({ mode, onCapture }: CameraViewProps) {
   const { stream, error } = useCamera(mode, "environment");
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { isRecording, startRecording, stopRecording } = useVideoRecorder(stream, onCapture);
+  const { isRecording, elapsedSeconds, startRecording, stopRecording } = useVideoRecorder(
+    stream,
+    onCapture,
+  );
 
   useEffect(() => {
     if (videoRef.current) {
@@ -35,6 +39,7 @@ export function CameraView({ mode, onCapture }: CameraViewProps) {
   return (
     <div className={styles.container}>
       <video ref={videoRef} className={styles.video} autoPlay playsInline muted />
+      {mode === "video" && isRecording && <RecordingTimer elapsedSeconds={elapsedSeconds} />}
       {mode === "photo" && (
         <button
           type="button"

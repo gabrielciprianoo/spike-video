@@ -1,11 +1,13 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CapturedMedia } from "../types";
 import { getSupportedVideoMimeType } from "../lib/supportedMimeType";
 
 const VIDEO_BITS_PER_SECOND = 2_500_000;
+export const MAX_RECORDING_SECONDS = 30;
 
 interface UseVideoRecorderResult {
   isRecording: boolean;
+  elapsedSeconds: number;
   startRecording: () => void;
   stopRecording: () => void;
 }
@@ -15,8 +17,22 @@ export function useVideoRecorder(
   onRecorded: (media: CapturedMedia) => void,
 ): UseVideoRecorderResult {
   const [isRecording, setIsRecording] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const elapsedRef = useRef(0);
+  const intervalRef = useRef<number | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    recorderRef.current?.stop();
+  }, []);
 
   const startRecording = useCallback(() => {
     if (!stream || recorderRef.current) {
@@ -38,6 +54,7 @@ export function useVideoRecorder(
     };
 
     recorder.onstop = () => {
+      clearTimer();
       const { width, height } = stream.getVideoTracks()[0]?.getSettings() ?? {};
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
       onRecorded({
@@ -47,19 +64,30 @@ export function useVideoRecorder(
         sizeBytes: blob.size,
         width: width ?? 0,
         height: height ?? 0,
+        durationSeconds: elapsedRef.current,
       });
       recorderRef.current = null;
       setIsRecording(false);
+      setElapsedSeconds(0);
+      elapsedRef.current = 0;
     };
 
     recorder.start();
     recorderRef.current = recorder;
+    elapsedRef.current = 0;
     setIsRecording(true);
-  }, [stream, onRecorded]);
+    setElapsedSeconds(0);
 
-  const stopRecording = useCallback(() => {
-    recorderRef.current?.stop();
-  }, []);
+    intervalRef.current = window.setInterval(() => {
+      elapsedRef.current += 1;
+      setElapsedSeconds(elapsedRef.current);
+      if (elapsedRef.current >= MAX_RECORDING_SECONDS) {
+        stopRecording();
+      }
+    }, 1000);
+  }, [stream, onRecorded, clearTimer, stopRecording]);
 
-  return { isRecording, startRecording, stopRecording };
+  useEffect(() => clearTimer, [clearTimer]);
+
+  return { isRecording, elapsedSeconds, startRecording, stopRecording };
 }

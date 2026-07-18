@@ -1,0 +1,48 @@
+.container {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 80%;
+  max-width: 20rem;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.timeWarning {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ff5252;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #fff;
+  transition: width 1s linear;
+}
+
+.progressFillWarning {
+  height: 100%;
+  background: #ff5252;
+  transition: width 1s linear;
+}

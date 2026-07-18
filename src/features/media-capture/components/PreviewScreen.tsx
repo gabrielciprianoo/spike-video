@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import type { CapturedMedia } from "../types";
 import { formatBytes } from "../lib/formatBytes";
+import { getObjectUrl } from "../lib/objectUrlCache";
 import styles from "./PreviewScreen.module.css";
 
 interface PreviewScreenProps {
@@ -10,11 +11,7 @@ interface PreviewScreenProps {
 
 export function PreviewScreen({ media, onDiscard }: PreviewScreenProps) {
   const [saved, setSaved] = useState(false);
-  const objectUrl = useMemo(() => URL.createObjectURL(media.blob), [media.blob]);
-
-  useEffect(() => {
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [objectUrl]);
+  const objectUrl = getObjectUrl(media.blob);
 
   return (
     <div className={styles.container}>
