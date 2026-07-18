@@ -11,7 +11,7 @@
 
 - Screen with a single state machine (`idle` → `capturing` → `preview` → `done`) rendered from one main component, no router.
 - Mode selector (Photo / Video) shown before starting capture.
-- Live camera preview using `getUserMedia`, back camera (`facingMode: "environment"`) by default, with a button to switch to front camera.
+- Live camera preview using `getUserMedia`, back camera only (`facingMode: "environment"`).
 - Photo capture: draw current video frame to a `<canvas>`, resize proportionally to a 1920px max side, re-encode as JPEG quality ~0.8.
 - Video capture: `MediaRecorder` with audio, resolution constrained to 720p and `videoBitsPerSecond` ~2.5 Mbps at capture time (no post-recording transcode). MIME type auto-detected via `MediaRecorder.isTypeSupported`.
 - Hard 30s recording cap: recording stops automatically at 30s.
@@ -29,6 +29,7 @@
 - Video transcoding/re-encoding after capture (e.g. ffmpeg.wasm).
 - Photo/video editing (cropping, trimming, filters, choosing a cover frame).
 - Multi-file / gallery selection (picking existing media from the device library).
+- Front/back camera switch (back camera only for this spike).
 - Authentication, user accounts, or any persistence between sessions.
 - Automated tests.
 
@@ -71,15 +72,13 @@ Conventions:
 4. Add `components/PreviewScreen.tsx`: renders the photo, shows `sizeBytes`, and "Save" / "Discard & retry" actions. Discard returns to `capturing`; Save shows a banner stating this is where the S3 upload would happen. Runnable: full photo flow works end-to-end.
 5. Add `lib/supportedMimeType.ts` (`MediaRecorder.isTypeSupported` detection) and `hooks/useVideoRecorder.ts` (`MediaRecorder` with audio, 720p constraints, ~2.5 Mbps, start/stop, returns the resulting `CapturedMedia`). Wire a record button in `CameraView` for video mode. Runnable: video mode records and reaches `preview` (manual stop only, no cap yet).
 6. Add `components/RecordingTimer.tsx` (mm:ss + progress bar, warning color in the last 5s) and enforce the hard 30s auto-stop inside `useVideoRecorder`. Runnable: recording auto-stops at 30s with a clearly visible countdown.
-7. Add front/back switch button in `CameraView`, restarting the stream with the toggled `facingMode` through `useCamera`.
-8. Styling pass: convert all components to CSS Modules (`Component.module.css`), apply mobile-first responsive layout, verify usability both on a real phone and desktop webcam.
+7. Styling pass: convert all components to CSS Modules (`Component.module.css`), apply mobile-first responsive layout, verify usability both on a real phone and desktop webcam.
 
 ## Acceptance criteria
 
 - [ ] App loads with no console errors and shows a Photo/Video mode selector.
 - [ ] Selecting a mode requests camera permission and shows a live preview from the back camera.
 - [ ] Denying camera permission (or no camera available) shows an error screen with instructions, not a blank/broken UI.
-- [ ] A button switches the live preview between back and front camera.
 - [ ] Taking a photo produces a JPEG whose longer side is ≤ 1920px.
 - [ ] Recording a video and letting it run to the end auto-stops exactly at 30s.
 - [ ] During recording, a visible mm:ss timer and progress bar are shown, both changing to a warning color in the last 5 seconds.
@@ -102,7 +101,8 @@ Conventions:
 - **Yes:** Photo optimization via Canvas resize (1920px max side) + JPEG re-encode (quality ~0.8). Cheap, synchronous-enough, no dependency needed.
 - **Yes:** MIME type auto-detection via `MediaRecorder.isTypeSupported` rather than forcing one format. Required for the recording to work at all across iOS Safari (mp4/h264) and Chrome/Android (webm).
 - **Yes:** Video recorded with audio. Matches the intended use case (testimonial/review-style clips), and it's one extra `getUserMedia` constraint, not extra work.
-- **Yes:** Back camera by default with a front/back switch button. Matches a real camera app and covers both selfie and non-selfie use cases.
+- **Yes:** Back camera only, no front/back switch. A switch button was implemented and tested on a real device, but requesting the front camera reliably failed there (permission/hardware quirk); the back camera alone is sufficient for the spike's goal (capture, optimize, preview), so the feature was cut rather than debugged further.
+- **No:** Front/back camera switch. Cut mid-implementation after real-device testing; not essential to prove the capture/optimize/preview flow.
 - **Yes:** "Save" only shows a visual banner ("this is where S3 upload would happen"), no real network call. Real upload is explicitly out of scope for this spike.
 - **Yes:** CSS Modules per component, no CSS-in-JS, no UI library. Keeps styling scoped without adding a runtime dependency.
 - **Yes:** Feature-based folder structure (`src/features/media-capture/...`). Keeps capture logic, hooks, and styles colocated instead of scattering them by file type — easier to delete/replace as a unit once the spike concludes.
@@ -117,7 +117,6 @@ Conventions:
 | iOS Safari has limited/inconsistent `MediaRecorder` MIME support     | MIME type chosen at runtime via `MediaRecorder.isTypeSupported`, not hardcoded.                       |
 | Browsers don't always honor `videoBitsPerSecond` exactly             | Treated as a best-effort target; actual file size is shown to the user in the preview, not asserted. |
 | User denies camera permission mid-session (after first grant)        | `useCamera` surfaces the error state again; UI falls back to `PermissionError` screen.                |
-| Switching front/back camera drops the current stream                 | Old stream's tracks are stopped before requesting the new `facingMode` to avoid leaking camera access.|
 
 ## What is **not** in this spec
 
@@ -125,6 +124,7 @@ Conventions:
 - Video transcoding/re-encoding after capture (e.g. ffmpeg.wasm).
 - Photo/video editing (cropping, trimming, filters, cover-frame selection).
 - Multi-file / gallery selection from the device library.
+- Front/back camera switch (back camera only for this spike).
 - Authentication, user accounts, or persistence between sessions.
 - Automated tests.
 

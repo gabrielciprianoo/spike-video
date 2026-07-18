@@ -13,7 +13,7 @@ interface CameraViewProps {
 }
 
 export function CameraView({ mode, onCapture }: CameraViewProps) {
-  const { stream, error } = useCamera(mode, "environment");
+  const { stream, error } = useCamera(mode);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { isRecording, elapsedSeconds, startRecording, stopRecording } = useVideoRecorder(
     stream,

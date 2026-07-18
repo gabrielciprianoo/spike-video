@@ -1,28 +1,36 @@
 import { useEffect, useState } from "react";
 import type { CaptureMode } from "../types";
 
-export type FacingMode = "environment" | "user";
-
 interface UseCameraResult {
   stream: MediaStream | null;
   error: Error | null;
 }
 
-export function useCamera(mode: CaptureMode, facingMode: FacingMode): UseCameraResult {
+function requestCamera(mode: CaptureMode): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return Promise.reject(
+      new Error(
+        "InsecureContext: camera access requires HTTPS or localhost. Open this page over localhost or a trusted HTTPS URL.",
+      ),
+    );
+  }
+  return navigator.mediaDevices.getUserMedia({
+    video:
+      mode === "video"
+        ? { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode: "environment" },
+    audio: mode === "video",
+  });
+}
+
+export function useCamera(mode: CaptureMode): UseCameraResult {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    navigator.mediaDevices
-      .getUserMedia({
-        video:
-          mode === "video"
-            ? { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
-            : { facingMode },
-        audio: mode === "video",
-      })
+    requestCamera(mode)
       .then((mediaStream) => {
         if (cancelled) {
           mediaStream.getTracks().forEach((track) => track.stop());
@@ -44,7 +52,7 @@ export function useCamera(mode: CaptureMode, facingMode: FacingMode): UseCameraR
         return null;
       });
     };
-  }, [mode, facingMode]);
+  }, [mode]);
 
   return { stream, error };
 }
