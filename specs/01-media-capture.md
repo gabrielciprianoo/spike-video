@@ -1,6 +1,6 @@
 # SPEC 01 — Mobile Photo/Video Capture and Optimization
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** (none, first spec of the project)
 > **Date:** 2026-07-18
 > **Objective:** Capture a photo or a video (max 30s) from the phone's camera via the browser, optimize it client-side (resize/compression for photos, controlled resolution/bitrate for video), and show a preview before simulating the S3 upload.

@@ -29,7 +29,7 @@
 .actions {
   display: flex;
   gap: 1rem;
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 1rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 .discard,
@@ -54,7 +54,7 @@
 }
 
 .banner {
-  margin: 1rem 1.5rem 1.5rem;
+  margin: 1rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
   padding: 1rem;
   border-radius: 0.75rem;
   background: #1b5e20;
