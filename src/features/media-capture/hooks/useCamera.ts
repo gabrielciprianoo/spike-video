@@ -17,7 +17,10 @@ export function useCamera(mode: CaptureMode, facingMode: FacingMode): UseCameraR
 
     navigator.mediaDevices
       .getUserMedia({
-        video: { facingMode },
+        video:
+          mode === "video"
+            ? { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+            : { facingMode },
         audio: mode === "video",
       })
       .then((mediaStream) => {

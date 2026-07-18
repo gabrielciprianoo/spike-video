@@ -27,3 +27,29 @@
 .captureButton:active {
   background: rgba(255, 255, 255, 0.6);
 }
+
+.recordButton {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #e53935;
+  cursor: pointer;
+}
+
+.recordButtonActive {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  border: 4px solid #fff;
+  background: #e53935;
+  cursor: pointer;
+}
