@@ -1,7 +1,5 @@
-
+import { MediaCaptureFlow } from "./features/media-capture/MediaCaptureFlow";
 
 export default function App() {
-  return (
-    <div>App</div>
-  )
+  return <MediaCaptureFlow />;
 }
