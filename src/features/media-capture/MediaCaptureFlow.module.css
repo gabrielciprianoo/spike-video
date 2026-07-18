@@ -1,0 +1,10 @@
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 1rem;
+  color: #555;
+}
