@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ModeSelector } from "./components/ModeSelector";
 import { CameraView } from "./components/CameraView";
-import { PreviewScreen } from "./components/PreviewScreen";
+import { CaptureDetails } from "./components/CaptureDetails";
 import type { CaptureMode, CapturedMedia } from "./types";
 
 export function MediaCaptureFlow() {
@@ -17,6 +17,6 @@ export function MediaCaptureFlow() {
   }
 
   return (
-    <PreviewScreen media={capturedMedia} onDiscard={() => setCapturedMedia(null)} />
+    <CaptureDetails media={capturedMedia} onDiscard={() => setCapturedMedia(null)} />
   );
 }

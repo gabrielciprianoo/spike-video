@@ -1,0 +1,108 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #fff;
+  color: #111;
+}
+
+.thumbnailWrapper {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 1rem 1rem;
+}
+
+.thumbnail {
+  max-width: 300px;
+  width: 100%;
+  border-radius: 0.75rem;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.fileNameRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 1.5rem 1rem;
+}
+
+.fileNameInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+}
+
+.extension {
+  font-size: 1rem;
+  color: #666;
+  white-space: nowrap;
+}
+
+.metadata {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 1.5rem 1rem;
+}
+
+.metadataRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.metadataRow dt {
+  color: #666;
+}
+
+.metadataRow dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.discard,
+.save {
+  flex: 1;
+  padding: 0.9rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  border: 2px solid #111;
+  cursor: pointer;
+}
+
+.discard {
+  background: transparent;
+  color: #111;
+}
+
+.save {
+  background: #111;
+  color: #fff;
+}
+
+.banner {
+  margin: 1rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #1b5e20;
+  color: #fff;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
