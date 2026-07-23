@@ -15,4 +15,6 @@ export interface CapturedMedia {
   width: number;
   height: number;
   durationSeconds?: number; // video only
+  thumbnailUrl?: string; // object URL, proportional resize to 300px width, generated at capture time
+  capturedAt?: string; // ISO timestamp, set when capture finishes (photo ready or video stopped)
 }
