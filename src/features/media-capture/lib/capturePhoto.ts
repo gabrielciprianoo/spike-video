@@ -1,4 +1,5 @@
 import type { CapturedMedia } from "../types";
+import { generateThumbnail } from "./generateThumbnail";
 
 const MAX_DIMENSION = 1920;
 const JPEG_QUALITY = 0.8;
@@ -26,6 +27,9 @@ export async function capturePhoto(video: HTMLVideoElement): Promise<CapturedMed
     throw new Error("Failed to encode photo");
   }
 
+  const thumbnailUrl = await generateThumbnail(canvas, width, height);
+  const capturedAt = new Date().toISOString();
+
   return {
     kind: "photo",
     blob,
@@ -33,5 +37,7 @@ export async function capturePhoto(video: HTMLVideoElement): Promise<CapturedMed
     sizeBytes: blob.size,
     width,
     height,
+    thumbnailUrl,
+    capturedAt,
   };
 }
