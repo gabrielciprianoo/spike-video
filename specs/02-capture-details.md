@@ -1,6 +1,6 @@
 # SPEC 02 — Capture Details Screen (Thumbnail, Filename & Metadata)
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-07-23
 > **Objective:** Reemplazar `PreviewScreen` por una pantalla de detalles que muestre miniatura, nombre de archivo editable y metadata completa del capturado, con modal para verlo a tamaño completo antes de Guardar/Descartar.
