@@ -17,6 +17,7 @@ export function CameraView({ mode, onCapture }: CameraViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { isRecording, elapsedSeconds, startRecording, stopRecording } = useVideoRecorder(
     stream,
+    videoRef,
     onCapture,
   );
 
