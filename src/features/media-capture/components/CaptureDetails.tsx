@@ -3,6 +3,7 @@ import type { CapturedMedia } from "../types";
 import { formatBytes } from "../lib/formatBytes";
 import { extensionFromMimeType } from "../lib/extensionFromMimeType";
 import { generateFileName } from "../lib/generateFileName";
+import { MediaFullViewModal } from "./MediaFullViewModal";
 import styles from "./CaptureDetails.module.css";
 
 interface CaptureDetailsProps {
@@ -14,6 +15,7 @@ export function CaptureDetails({ media, onDiscard }: CaptureDetailsProps) {
   const capturedAt = media.capturedAt ?? new Date().toISOString();
   const [fileName, setFileName] = useState(() => generateFileName(media.kind, capturedAt));
   const [saved, setSaved] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const extension = extensionFromMimeType(media.mimeType);
   const thumbnailUrl = media.thumbnailUrl ?? "";
@@ -21,7 +23,14 @@ export function CaptureDetails({ media, onDiscard }: CaptureDetailsProps) {
   return (
     <div className={styles.container}>
       <div className={styles.thumbnailWrapper}>
-        <img src={thumbnailUrl} alt="Capture thumbnail" className={styles.thumbnail} />
+        <button
+          type="button"
+          className={styles.thumbnailButton}
+          aria-label="View full size"
+          onClick={() => setIsModalOpen(true)}
+        >
+          <img src={thumbnailUrl} alt="Capture thumbnail" className={styles.thumbnail} />
+        </button>
       </div>
 
       <div className={styles.fileNameRow}>
@@ -83,6 +92,10 @@ export function CaptureDetails({ media, onDiscard }: CaptureDetailsProps) {
             Save
           </button>
         </div>
+      )}
+
+      {isModalOpen && (
+        <MediaFullViewModal media={media} onClose={() => setIsModalOpen(false)} />
       )}
     </div>
   );
